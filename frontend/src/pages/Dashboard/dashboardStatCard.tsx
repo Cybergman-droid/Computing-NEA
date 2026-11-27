@@ -1,6 +1,6 @@
 type DashboardStatCardProps = {
 	title: string;
-	amount: number;
+	amount: number | null;
 	variant: "balance" | "income" | "spent";
 };
 export default function DashboardStatCard({
@@ -18,7 +18,7 @@ export default function DashboardStatCard({
 			<div className='card-body'>
 				<h2 className='card-title text-gray-500'>{title}</h2>
 				<p className={`${colors[variant]} text-2xl font-[550]`}>
-					{amount.toLocaleString("en-GB", {
+					{amount?.toLocaleString("en-GB", {
 						style: "currency",
 						currency: "GBP",
 					})}
