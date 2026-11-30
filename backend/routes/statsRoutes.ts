@@ -56,6 +56,8 @@ export default function createStatsRoutes(db: Database) {
 			response.status(500).json({ message: "Failed to fetch summary data" });
 		}
 	});
+
+	statsRouter.get("/transactions");
 	return statsRouter;
 }
 
