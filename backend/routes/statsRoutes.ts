@@ -9,13 +9,13 @@ type SummaryData = {
 	balance: number;
 };
 
-const month = "05";
 export default function createStatsRoutes(db: Database) {
 	const statsRouter = Router();
 
 	// GET route which fetches and calculates the income, spent and balance for the current month
 	statsRouter.get("/summary", (request, response) => {
-		const currentMonth = (new Date().getMonth() + 1).toString();
+		// const currentMonth = (new Date().getMonth() + 1).toString();
+		const month = "05";
 
 		// Selects the income for the current month from the database
 		const summaryStatsIncomeImportStatement = `
