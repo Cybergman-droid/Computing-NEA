@@ -2,7 +2,7 @@ import { type Request, type Response, Router } from "express";
 import { validationResult } from "express-validator";
 import { singleTransactionValidator } from "../validators/singleTransactionValidationSc";
 import { Database } from "better-sqlite3";
-import { SingleTransaction } from "../types/TransactionTypes";
+import { SingleTransaction, Transaction } from "../types/TransactionTypes";
 
 // Creates the transaction endpoints that requests will be sent
 // Includes a database connection to interactions with the database
@@ -66,5 +66,29 @@ export default function createTransactionRoutes(db: Database) {
 			response.status(500).json({ message: "Failed to fetch transactions" });
 		}
 	});
+
+	// GET route to send the transactions data to the dashbaord with a route parameter to specify the number of transactions that should be returned
+	transactionRouter.get(
+		"/:numOfTransactions",
+		(request: Request, response: Response) => {
+			//
+			const numOfTransactions = request.params.numOfTransactions;
+			try {
+				// Selects a number of transactions specified by the route parameter from the database and sends the data to the frontend
+				const transactionSelectAllStament = `SELECT * FROM transactions ORDER BY id DESC LIMIT ?`;
+				const transactions = db
+					.prepare<
+						[string | string[]],
+						Transaction
+					>(transactionSelectAllStament)
+					.all(numOfTransactions);
+				response.status(200).json(transactions);
+			} catch (error) {
+				// Sends an error to the frontend if the data could not be fetched from the database
+				console.log(error);
+				response.status(500).json({ message: "Failed to fetch transactions" });
+			}
+		},
+	);
 	return transactionRouter;
 }

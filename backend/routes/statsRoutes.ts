@@ -1,5 +1,6 @@
 import { Database } from "better-sqlite3";
 import { Router } from "express";
+import { request } from "node:http";
 type IncomeRow = { monthlyIncome: number | null };
 type SpentRow = { monthlySpent: number | null };
 
@@ -57,7 +58,6 @@ export default function createStatsRoutes(db: Database) {
 		}
 	});
 
-	statsRouter.get("/transactions");
 	return statsRouter;
 }
 

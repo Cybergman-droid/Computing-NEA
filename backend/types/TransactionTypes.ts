@@ -6,6 +6,7 @@ export interface Transaction {
 	date: string;
 	confidence: number | null;
 	autoClassified: boolean;
+	bank?: string;
 }
 
 export type BarclaysTransaction = {
