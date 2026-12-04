@@ -3,20 +3,29 @@ import DashboardDoughnutChart from "./dashboardDoughnutChart";
 import DashboardImportSummaryCard from "./dashboardImportSummaryCard";
 import DashboardStatCards from "./dashboardStatCards";
 import DashboardTransactionListCard from "./dashboardTransactionListCard";
+import { Link } from "react-router-dom";
 
 function DashboardPage() {
 	return (
 		<>
 			<DashboardStatCards />
 			<div className=' flex flex-row gap-4'>
-				<DashboardTransactionListCard />
+				<Link to={"/Transactions"}>
+					<DashboardTransactionListCard />
+				</Link>
 
-				<DashboardDoughnutChart />
+				<Link to={"/Charts"}>
+					<DashboardDoughnutChart />
+				</Link>
 			</div>
 
-			<DashboardBudgetCards />
+			<Link to={"/Budgets"}>
+				<DashboardBudgetCards />
+			</Link>
 
-			<DashboardImportSummaryCard />
+			<Link to={"/Import"}>
+				<DashboardImportSummaryCard />
+			</Link>
 		</>
 	);
 }
