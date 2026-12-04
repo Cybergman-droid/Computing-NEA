@@ -1,11 +1,5 @@
 import { useEffect, useState } from "react";
 
-type ImportSummaryData = {
-	filename: string;
-	bank: string;
-	imported: number;
-	skipped: number;
-};
 type ImportSummary = {
 	id: number;
 	filename: string;
@@ -81,6 +75,12 @@ export default function DashboardImportSummaryCard() {
 						<p className='ml-auto text-right text-yellow-500'>
 							{data?.skipped} rows
 						</p>
+					</div>
+					<div className='divider my-1'></div>
+
+					<div className='flex w-full justify-between'>
+						<p>Date</p>
+						<p className='ml-auto text-right'>{data?.date}</p>
 					</div>
 					<div className='divider my-1'></div>
 				</div>

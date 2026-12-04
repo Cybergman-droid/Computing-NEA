@@ -58,6 +58,12 @@ export default function createStatsRoutes(db: Database) {
 		}
 	});
 
+	statsRouter.get("/categoryTotals", (request, response) => {
+		const categorySumImportStatement = `
+		
+		`;
+	});
+
 	return statsRouter;
 }
 
