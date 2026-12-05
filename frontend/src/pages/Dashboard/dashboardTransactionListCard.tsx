@@ -27,6 +27,7 @@ export default function DashboardTransactionListCard() {
 			}
 			const transactionData = await response.json();
 			setTransactionData(transactionData);
+			console.log(transactionData);
 		} catch (error) {
 			console.error(
 				`Fetch failed: ${error instanceof Error ? error.message : String(error)}`,

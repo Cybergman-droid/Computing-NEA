@@ -60,7 +60,11 @@ export default function createStatsRoutes(db: Database) {
 
 	statsRouter.get("/categoryTotals", (request, response) => {
 		const categorySumImportStatement = `
-		
+		SELECT sum(amount) as categoryTotal
+        FROM transactions
+		WHERE 
+
+
 		`;
 	});
 
