@@ -9,6 +9,7 @@ function DashboardPage() {
 	return (
 		<>
 			<DashboardStatCards />
+
 			<div className=' flex flex-row gap-4'>
 				<Link to={"/Transactions"}>
 					<DashboardTransactionListCard />

@@ -6,9 +6,12 @@ function TransactionsPlaceholder() {
 	async function getAllTransactions() {
 		try {
 			// GET request to the backend
-			const response = await fetch("http://localhost:3000/api/transactions", {
-				method: "GET",
-			});
+			const response = await fetch(
+				"http://localhost:3000/api/transactions/10",
+				{
+					method: "GET",
+				},
+			);
 
 			if (!response.ok) {
 				throw new Error(`HTTP error status ${response.status}`);
