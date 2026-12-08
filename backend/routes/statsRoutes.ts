@@ -18,7 +18,6 @@ export default function createStatsRoutes(db: Database) {
 		// const currentMonth = (new Date().getMonth() + 1).toString();
 		const month = "05";
 
-		// Selects the income for the current month from the database
 		const summaryStatsIncomeImportStatement = `
 		SELECT SUM(amount) as monthlyIncome , date 
 		FROM transactions
@@ -62,9 +61,8 @@ export default function createStatsRoutes(db: Database) {
 		const categorySumImportStatement = `
 		SELECT sum(amount) as categoryTotal
         FROM transactions
-		WHERE 
-
-
+		WHERE != 'Income'
+		GROUP BY category
 		`;
 	});
 
