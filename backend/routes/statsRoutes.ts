@@ -1,8 +1,10 @@
 import { Database } from "better-sqlite3";
 import { Router } from "express";
 import { request } from "node:http";
+import { convertProcessSignalToExitCode } from "node:util";
 type IncomeRow = { monthlyIncome: number | null };
 type SpentRow = { monthlySpent: number | null };
+type CategoryTotal = { category: string | null; categoryTotal: number | null };
 
 type SummaryData = {
 	monthlyIncome: number;
@@ -59,13 +61,33 @@ export default function createStatsRoutes(db: Database) {
 	});
 
 	statsRouter.get("/categoryTotals", (request, response) => {
+		// const currentMonth = (new Date().getMonth() + 1).toString();
+		const month = "05";
 		const categorySumImportStatement = `
-		SELECT sum(amount) as categoryTotal
+
+		SELECT category, sum(amount) as categoryTotal
         FROM transactions
-		WHERE 
-
-
+		WHERE category != 'Income' AND strftime('%m', date(date)) = ? 
+		GROUP BY category
 		`;
+		try {
+			const categoryTotalsData = db
+				.prepare<[string], CategoryTotal>(categorySumImportStatement)
+				.all(month);
+
+			console.log(categoryTotalsData);
+
+			const data = categoryTotalsData.map((row) => ({
+				category: row.category,
+				total: Math.abs(row.categoryTotal ?? 0),
+			}));
+
+			console.log(data);
+			response.status(200).json(data);
+		} catch (error) {
+			// Catches any errors and returns a message to the frontend if the data could not be fetched
+			response.status(500).json({ message: "Failed to fetch category totals" });
+		}
 	});
 
 	return statsRouter;
