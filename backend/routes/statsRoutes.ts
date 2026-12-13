@@ -63,7 +63,6 @@ export default function createStatsRoutes(db: Database) {
 		// const currentMonth = (new Date().getMonth() + 1).toString();
 		const month = "05";
 		const categorySumImportStatement = `
-
 		SELECT category, sum(amount) as categoryTotal
         FROM transactions
 		WHERE category != 'Income' AND strftime('%m', date(date)) = ? 
