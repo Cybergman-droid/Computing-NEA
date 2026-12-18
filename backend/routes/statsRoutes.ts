@@ -61,7 +61,8 @@ export default function createStatsRoutes(db: Database) {
 
 	statsRouter.get("/categoryTotals", (request, response) => {
 		// const currentMonth = (new Date().getMonth() + 1).toString();
-		const month = "05";
+		const currentMonth = "05";
+
 		const categorySumImportStatement = `
 		SELECT category, sum(amount) as categoryTotal
         FROM transactions
@@ -71,7 +72,7 @@ export default function createStatsRoutes(db: Database) {
 		try {
 			const categoryTotalsData = db
 				.prepare<[string], CategoryTotal>(categorySumImportStatement)
-				.all(month);
+				.all(currentMonth);
 
 			console.log(categoryTotalsData);
 
