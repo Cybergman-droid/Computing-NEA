@@ -27,7 +27,7 @@ export default function createBudgetsRoutes(db: Database) {
 	budgetRouter.get("/status", (request: Request, response: Response) => {
 		// const currentMonth = (new Date().getMonth() + 1).toString();
 
-		const month = "05";
+		const currentMonth = "05";
 		// Returns the categories, monthly limit, the sum of the amount spent for that month and the date
 		const budgetsSelectStatement = `
 		SELECT budgets.category, budgets.monthly_limit AS monthlyLimit, SUM(transactions.amount) as progress, transactions.date
@@ -39,7 +39,7 @@ export default function createBudgetsRoutes(db: Database) {
 		try {
 			const data = db
 				.prepare<[string], BudgetSummary>(budgetsSelectStatement)
-				.all(month);
+				.all(currentMonth);
 			console.log(data);
 
 			const budgetSummaryData: BudgetSummary[] = data.map((row) => ({
