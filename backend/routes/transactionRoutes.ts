@@ -75,6 +75,7 @@ export default function createTransactionRoutes(db: Database) {
 			const numOfTransactions = request.params.numOfTransactions;
 			try {
 				// Selects a number of transactions specified by the route parameter from the database and sends the data to the frontend
+
 				const transactionSelectAllStament = `SELECT * FROM transactions ORDER BY id DESC LIMIT ?`;
 				const transactions = db
 					.prepare<
@@ -82,6 +83,7 @@ export default function createTransactionRoutes(db: Database) {
 						Transaction
 					>(transactionSelectAllStament)
 					.all(numOfTransactions);
+
 				response.status(200).json(transactions);
 			} catch (error) {
 				// Sends an error to the frontend if the data could not be fetched from the database
