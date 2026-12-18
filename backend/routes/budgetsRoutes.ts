@@ -33,7 +33,7 @@ export default function createBudgetsRoutes(db: Database) {
 		SELECT budgets.category, budgets.monthly_limit AS monthlyLimit, SUM(transactions.amount) as progress, transactions.date
 		FROM budgets
 		INNER JOIN transactions ON budgets.category = transactions.category
-		WHERE strftime('%m', date(transactions.date)) = ? AND transactions.amount < 0
+		WHERE strftime('%m', date(transactions.date)) = ? AND transactions.amount <= 0
 		GROUP BY budgets.category
 		`;
 		try {
