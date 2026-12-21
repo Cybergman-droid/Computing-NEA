@@ -8,7 +8,6 @@ import {
 	Tooltip,
 	Legend,
 } from "chart.js";
-import { useState } from "react";
 
 ChartJS.register(
 	CategoryScale,
@@ -56,11 +55,22 @@ export default function AmountPerCategoryBarChart() {
 				label: "Savings",
 				data: labels.map(() => Math.floor(Math.random() * 1001)),
 				backgroundColor: "rgba(255, 99, 132, 0.5)",
+				barPercentage: 0.5,
+				categoryPercentage: 0.8,
 			},
 			{
 				label: "Transport",
 				data: labels.map(() => Math.floor(Math.random() * 1001)),
 				backgroundColor: "rgba(53, 162, 235, 0.5)",
+				barPercentage: 0.5,
+				categoryPercentage: 0.8,
+			},
+			{
+				label: "Shopping",
+				data: labels.map(() => Math.floor(Math.random() * 1001)),
+				backgroundColor: "rgba(53, 162, 235, 0.5)",
+				barPercentage: 0.5,
+				categoryPercentage: 0.8,
 			},
 		],
 	};

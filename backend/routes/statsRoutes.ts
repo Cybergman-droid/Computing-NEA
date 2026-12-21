@@ -2,7 +2,11 @@ import { Database } from "better-sqlite3";
 import { Router } from "express";
 type IncomeRow = { monthlyIncome: number | null };
 type SpentRow = { monthlySpent: number | null };
-type CategoryTotal = { category: string | null; categoryTotal: number | null };
+type CategoryTotal = {
+	category: string | null;
+	categoryTotal: number | null;
+	month?: string;
+};
 
 type SummaryData = {
 	monthlyIncome: number;
@@ -20,6 +24,20 @@ export default function createStatsRoutes(db: Database) {
 
 	const currentMonth = (new Date().getMonth() + 1).toString();
 	const currentYear = new Date().getFullYear().toString();
+	const monthsObj = {
+		January: "01",
+		February: "02",
+		March: "03",
+		April: "04",
+		May: "05",
+		June: "06",
+		July: "07",
+		August: "08",
+		September: "09",
+		October: "10",
+		November: "11",
+		December: "12",
+	};
 	const months = [
 		"January",
 		"February",
@@ -125,7 +143,7 @@ export default function createStatsRoutes(db: Database) {
 	});
 
 	statsRouter.get("/categoryTotals", (request, response) => {
-		const categorySumImportStatement = `
+		const categorySumSelectStatement = `
 		SELECT category, sum(amount) as categoryTotal
         FROM transactions
 		WHERE category != 'Income' AND strftime('%m', date) = ? 
@@ -133,7 +151,7 @@ export default function createStatsRoutes(db: Database) {
 		`;
 		try {
 			const categoryTotalsData = db
-				.prepare<[string], CategoryTotal>(categorySumImportStatement)
+				.prepare<[string], CategoryTotal>(categorySumSelectStatement)
 				.all(currentMonth);
 
 			console.log(categoryTotalsData);
@@ -151,6 +169,38 @@ export default function createStatsRoutes(db: Database) {
 		}
 	});
 
+	statsRouter.get("/categoryTotalsOverTime", (request, response) => {
+		const categoryTotalsAcrossYear: CategoryTotal[] = [];
+		const categorySumSelectStatement = `
+		SELECT category, sum(amount) as categoryTotal
+        FROM transactions
+		WHERE category != 'Income' AND strftime('%m', date) = ? AND strftime('%Y', date) = ?
+		GROUP BY category
+		`;
+
+		try {
+			for (const [month, monthNumber] of Object.entries(monthsObj)) {
+				const categoryTotalsPerMonth = db
+					.prepare<[string, string], CategoryTotal>(categorySumSelectStatement)
+					.all(monthNumber, currentYear);
+				console.log(categoryTotalsPerMonth);
+
+				for (const row of categoryTotalsPerMonth) {
+					row.month = month;
+					row.categoryTotal = Math.abs(row.categoryTotal ?? 0);
+					categoryTotalsAcrossYear.push(row);
+				}
+			}
+			console.log(categoryTotalsAcrossYear);
+
+			response.status(200).json(categoryTotalsAcrossYear);
+		} catch (error) {
+			// Catches any errors and returns a message to the frontend if the data could not be fetched
+			response
+				.status(500)
+				.json({ message: "Failed to fetch category totals across the year" });
+		}
+	});
 	return statsRouter;
 }
 
