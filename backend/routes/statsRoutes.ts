@@ -1,7 +1,5 @@
 import { Database } from "better-sqlite3";
 import { Router } from "express";
-import { request } from "node:http";
-import { convertProcessSignalToExitCode } from "node:util";
 type IncomeRow = { monthlyIncome: number | null };
 type SpentRow = { monthlySpent: number | null };
 type CategoryTotal = { category: string | null; categoryTotal: number | null };
@@ -11,36 +9,56 @@ type SummaryData = {
 	monthlySpent: number;
 	balance: number;
 };
+type SummaryOverTime = {
+	month: string;
+	income: number;
+	spent: number;
+};
 
 export default function createStatsRoutes(db: Database) {
 	const statsRouter = Router();
 
+	const currentMonth = (new Date().getMonth() + 1).toString();
+	const currentYear = new Date().getFullYear().toString();
+	const months = [
+		"January",
+		"February",
+		"March",
+		"April",
+		"May",
+		"June",
+		"July",
+		"August",
+		"September",
+		"October",
+		"November",
+		"December",
+	];
+	// const currentMonth = "05";
+
 	// GET route which fetches and calculates the income, spent and balance for the current month
 	statsRouter.get("/summary", (request, response) => {
-		// const currentMonth = (new Date().getMonth() + 1).toString();
-		const month = "05";
-
-		const summaryStatsIncomeImportStatement = `
+		const summaryStatsIncomeSelectStatement = `
 		SELECT SUM(amount) as monthlyIncome , date 
 		FROM transactions
-		WHERE category = 'Income' AND strftime('%m', date(date)) = ? AND amount >= 0
+		WHERE category = 'Income' AND strftime('%m', date) = ? AND amount >= 0
 		`;
 
 		// Selects the amount spent for the current month from the database
-		const summaryStatsSpentImportStatement = `
+		const summaryStatsSpentSelectStatement = `
 		SELECT SUM(amount) as monthlySpent, date 
 		FROM transactions
-		WHERE category != 'Income' AND strftime('%m', date(date)) = ? 
+		WHERE category != 'Income' AND strftime('%m', date) = ? 
 		`;
 
 		try {
 			const incomeData = db
-				.prepare<[string], IncomeRow>(summaryStatsIncomeImportStatement)
-				.all(month);
+				.prepare<[string], IncomeRow>(summaryStatsIncomeSelectStatement)
+				.all(currentMonth);
 
 			const spentData = db
-				.prepare<[string], SpentRow>(summaryStatsSpentImportStatement)
-				.all(month);
+				.prepare<[string], SpentRow>(summaryStatsSpentSelectStatement)
+				.all(currentMonth);
 
 			const monthlyIncome = incomeData[0].monthlyIncome ?? 0;
 			const monthlySpent = spentData[0].monthlySpent ?? 0;
@@ -59,14 +77,58 @@ export default function createStatsRoutes(db: Database) {
 		}
 	});
 
-	statsRouter.get("/categoryTotals", (request, response) => {
-		// const currentMonth = (new Date().getMonth() + 1).toString();
-		const currentMonth = "05";
+	// GET route which returns the income and the amount spent for each month
+	statsRouter.get("/summaryOvertime", (request, response) => {
+		let summaryOvertime: SummaryOverTime[] = [];
 
+		// Select statement which returns all the income for the curent year grouped by the months
+		const incomePerMonthSelectStatement = `
+		SELECT date, sum(amount) as monthlyIncome
+		FROM transactions
+		WHERE category == 'Income' AND strftime('%Y', date) = ? AND amount >= 0
+		GROUP BY strftime('%m', date)
+		`;
+
+		// Select statement which returns all the amount spent for the curent year grouped by the months
+		const spentPerMonthSelectStatement = `
+		SELECT date, sum(amount) as monthlySpent
+		FROM transactions
+		WHERE category != 'Income' AND strftime('%Y', date) = ? AND amount <= 0
+		GROUP BY strftime('%m', date)
+		`;
+
+		try {
+			const incomeData = db
+				.prepare<string, IncomeRow>(incomePerMonthSelectStatement)
+				.all(currentYear);
+
+			const spentData = db
+				.prepare<string, SpentRow>(spentPerMonthSelectStatement)
+				.all(currentYear);
+
+			// For loop that creates an object of the month, amount recieved as income and the amount spent
+			for (let i = 0; i < 12; i++) {
+				summaryOvertime.push({
+					month: months[i],
+					income: incomeData[i].monthlyIncome ?? 0,
+					spent: Math.abs(spentData[i].monthlySpent ?? 0),
+				});
+			}
+
+			response.status(200).json(summaryOvertime);
+		} catch (error) {
+			// Catches any errors and returns a message to the frontend if the data could not be fetched
+			response
+				.status(500)
+				.json({ message: "Failed to fetch summary over time" });
+		}
+	});
+
+	statsRouter.get("/categoryTotals", (request, response) => {
 		const categorySumImportStatement = `
 		SELECT category, sum(amount) as categoryTotal
         FROM transactions
-		WHERE category != 'Income' AND strftime('%m', date(date)) = ? 
+		WHERE category != 'Income' AND strftime('%m', date) = ? 
 		GROUP BY category
 		`;
 		try {

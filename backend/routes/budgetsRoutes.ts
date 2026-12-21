@@ -10,6 +10,9 @@ type BudgetSummary = {
 export default function createBudgetsRoutes(db: Database) {
 	const budgetRouter = Router();
 
+	const currentMonth = (new Date().getMonth() + 1).toString();
+	// const currentMonth = "05";
+
 	// TODO: make the POST route to create new budgets categories
 
 	budgetRouter.post("/", (request: Request, response: Response) => {
@@ -25,15 +28,12 @@ export default function createBudgetsRoutes(db: Database) {
 	});
 
 	budgetRouter.get("/status", (request: Request, response: Response) => {
-		// const currentMonth = (new Date().getMonth() + 1).toString();
-
-		const currentMonth = "05";
 		// Returns the categories, monthly limit, the sum of the amount spent for that month and the date
 		const budgetsSelectStatement = `
 		SELECT budgets.category, budgets.monthly_limit AS monthlyLimit, SUM(transactions.amount) as progress, transactions.date
 		FROM budgets
 		INNER JOIN transactions ON budgets.category = transactions.category
-		WHERE strftime('%m', date(transactions.date)) = ? AND transactions.amount <= 0
+		WHERE strftime('%m', transactions.date) = ? AND transactions.amount <= 0
 		GROUP BY budgets.category
 		`;
 		try {
